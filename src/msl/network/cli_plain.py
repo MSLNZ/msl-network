@@ -11,7 +11,7 @@ from .cli_argparse import add_argument_quiet, add_argument_verbose
 from .utils import get_logging_level, load_plain, logger
 
 if TYPE_CHECKING:
-    from argparse import Namespace, _SubParsersAction  # pyright: ignore[reportPrivateUsage]
+    from argparse import Namespace, _SubParsersAction
 
     from .cli_argparse import ArgumentParser
 

@@ -12,7 +12,7 @@ from struct import pack, unpack
 from typing import TYPE_CHECKING, NamedTuple
 
 try:
-    from compression import zstd
+    from compression import zstd  # ty: ignore[import-not-found]
 except ModuleNotFoundError:
     has_zstd = False
 else:
@@ -62,8 +62,8 @@ class Request(NamedTuple):
     def from_bytes(cls, data: bytes) -> Request:
         """Create a request from bytes."""
         (flag,) = unpack("<H", data[:2])
-        data = decompress[flag & DECOMPRESS](data[2:])  # pyright: ignore[reportArgumentType]
-        return Request(*deserialize[flag & DESERIALIZE](data))  # pyright: ignore[reportArgumentType]
+        data = decompress[flag & DECOMPRESS](data[2:])  # ty: ignore[invalid-argument-type]
+        return Request(*deserialize[flag & DESERIALIZE](data))  # ty: ignore[invalid-argument-type]
 
 
 class Reply(NamedTuple):
@@ -96,8 +96,8 @@ class Reply(NamedTuple):
     def from_bytes(cls, data: bytes) -> Reply:
         """Create a reply from bytes."""
         flag, _id, ok = unpack("<HQ?", data[:11])
-        data = decompress[flag & DECOMPRESS](data[11:])  # pyright: ignore[reportArgumentType]
-        return Reply(id=_id, ok=ok, result=deserialize[flag & DESERIALIZE](data))  # pyright: ignore[reportArgumentType]
+        data = decompress[flag & DECOMPRESS](data[11:])  # ty: ignore[invalid-argument-type]
+        return Reply(id=_id, ok=ok, result=deserialize[flag & DESERIALIZE](data))  # ty: ignore[invalid-argument-type]
 
 
 class Flag(IntFlag):
@@ -182,7 +182,7 @@ def _json_dumps(obj: Any) -> bytes:
 
 def _orjson_dumps(obj: Any) -> bytes:
     if has_orjson:
-        return orjson.dumps(obj, option=orjson.OPT_SERIALIZE_NUMPY, default=_default)  # pyright: ignore[reportPossiblyUnboundVariable]
+        return orjson.dumps(obj, option=orjson.OPT_SERIALIZE_NUMPY, default=_default)
 
     msg = "The orjson package is not installed"
     raise ModuleNotFoundError(msg)
@@ -194,7 +194,7 @@ def _noop(obj: bytes) -> bytes:
 
 def _orjson_loads(obj: bytes) -> Any:
     if has_orjson:
-        return orjson.loads(obj)  # pyright: ignore[reportPossiblyUnboundVariable]
+        return orjson.loads(obj)
 
     msg = "The orjson package is not installed"
     raise ModuleNotFoundError(msg)
@@ -202,7 +202,7 @@ def _orjson_loads(obj: bytes) -> Any:
 
 def _zstd_compress(obj: bytes) -> bytes:
     if has_zstd:
-        return zstd.compress(obj)  # pyright: ignore[reportPossiblyUnboundVariable]
+        return zstd.compress(obj)  # ty: ignore[unsound-return]
 
     msg = "The zstd module is not available"
     raise ModuleNotFoundError(msg)
@@ -210,7 +210,7 @@ def _zstd_compress(obj: bytes) -> bytes:
 
 def _zstd_decompress(obj: bytes) -> bytes:
     if has_zstd:
-        return zstd.decompress(obj)  # pyright: ignore[reportPossiblyUnboundVariable]
+        return zstd.decompress(obj)  # ty: ignore[unsound-return]
 
     msg = "The zstd module is not available"
     raise ModuleNotFoundError(msg)

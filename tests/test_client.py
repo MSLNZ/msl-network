@@ -43,8 +43,8 @@ def test_disconnect_multiple_times(capsys: pytest.CaptureFixture[str], caplog: p
     c = Client(port=9301)
     time.sleep(0.1)  # allow time for Client to be connected before Interrupt is triggered
 
-    assert c._async_client is not None  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
-    interrupter_name = c._async_client.interrupter.name  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    assert c._async_client is not None  # pyrefly: ignore[protected-access]  # noqa: SLF001
+    interrupter_name = c._async_client.interrupter.name  # pyrefly: ignore[protected-access]  # noqa: SLF001
 
     for _ in range(5):
         c.disconnect()
@@ -92,8 +92,8 @@ def test_flag_at() -> None:
     assert c.flag == Flag.PICKLE
 
     with c.flag_at(Flag.JSON):
-        assert c.flag == Flag.JSON  # type: ignore[comparison-overlap]
-        _ = link.do_something(sync=False)  # type: ignore[unreachable]
+        assert c.flag == Flag.JSON
+        _ = link.do_something(sync=False)
 
     with link.flag_at(Flag.BZIP2 | Flag.JSON):
         assert c.flag == Flag.BZIP2 | Flag.JSON
@@ -112,7 +112,7 @@ def test_timeout_at() -> None:
     assert link.timeout is None
     with link.timeout_at(10):
         assert link.timeout == 10
-    assert link.timeout is None  # type: ignore[unreachable]
+    assert link.timeout is None
 
     link.timeout = 9.5
     with link.timeout_at(None):
@@ -134,7 +134,7 @@ def test_string_representation() -> None:
         pass
 
     c = Custom(port=17590, flag=Flag.JSON | Flag.XZ)
-    _id = c._id  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    _id = c._id  # pyrefly: ignore[protected-access]  # noqa: SLF001
     assert str(c) == f"Custom[{_id}]"
     assert repr(c) == f"Custom(host='127.0.0.1', port=17590, flag='XZ|JSON', id='{_id}')"
     c.disconnect()
@@ -156,7 +156,7 @@ def test_result_ok_and_error(broker: Broker) -> None:
     time.sleep(0.1)
 
     assert not client.is_connected  # should have received ZMQ_EVENT_DISCONNECTED from the broker stopping
-    client.disconnect()  # type: ignore[unreachable]
+    client.disconnect()
 
 
 def test_plain_and_curve() -> None:
@@ -168,11 +168,11 @@ def test_plain(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.DEBUG)
 
     c = Client(port=29501, plain=AuthPlain("hi", "hello"))
-    assert c._async_client is not None  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
-    interrupter_name = c._async_client.interrupter.name  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    assert c._async_client is not None  # pyrefly: ignore[protected-access]  # noqa: SLF001
+    interrupter_name = c._async_client.interrupter.name  # pyrefly: ignore[protected-access]  # noqa: SLF001
     link = c.link("Foo")
     assert link.service_name == "Foo"
-    sub_interrupter = link._link_subscriber.interrupter  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    sub_interrupter = link._link_subscriber.interrupter  # pyrefly: ignore[protected-access]  # noqa: SLF001
     assert sub_interrupter is not None
     time.sleep(0.1)
     c.disconnect()
@@ -203,11 +203,11 @@ def test_curve(caplog: pytest.LogCaptureFixture) -> None:
     c = Client(
         port=49162, curve=AuthCurve(public_key=client_public, secret_key=client_secret, broker_key=broker_public)
     )
-    assert c._async_client is not None  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
-    interrupter_name = c._async_client.interrupter.name  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    assert c._async_client is not None  # pyrefly: ignore[protected-access]  # noqa: SLF001
+    interrupter_name = c._async_client.interrupter.name  # pyrefly: ignore[protected-access]  # noqa: SLF001
     link = c.link("Any")
     assert link.service_name == "Any"
-    sub_interrupter = link._link_subscriber.interrupter  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    sub_interrupter = link._link_subscriber.interrupter  # pyrefly: ignore[protected-access]  # noqa: SLF001
     assert sub_interrupter is not None
     time.sleep(0.1)
     c.disconnect()

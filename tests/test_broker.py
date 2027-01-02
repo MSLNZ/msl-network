@@ -81,8 +81,8 @@ def test_session(broker: Broker) -> None:
     assert future2.result() is None
     assert time.perf_counter() - t0 < 1.5
 
-    interrupter1 = service1._interrupter  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
-    interrupter2 = service2._interrupter  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    interrupter1 = service1._interrupter  # pyrefly: ignore[protected-access]  # noqa: SLF001
+    interrupter2 = service2._interrupter  # pyrefly: ignore[protected-access]  # noqa: SLF001
     assert interrupter1 is not None
     assert interrupter2 is not None
     interrupter1()
@@ -97,7 +97,7 @@ def test_session(broker: Broker) -> None:
         _ = link.add(1, 2)
 
     with pytest.raises(RuntimeError, match=r"Unsupported broker request: 'WHATEVER'"):
-        _ = client._request("Broker", "WHATEVER").result()  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+        _ = client._request("Broker", "WHATEVER").result()  # pyrefly: ignore[protected-access]  # noqa: SLF001
 
     client.disconnect()
 
@@ -111,7 +111,7 @@ def test_service_disconnects_without_notifying(broker: Broker) -> None:
         def add(self, x: float, y: float) -> float:
             return x + y
 
-        async def _handle_disconnect(self) -> None:  # pyright: ignore[reportImplicitOverride]
+        async def _handle_disconnect(self) -> None:  # ty: ignore[missing-override-decorator]
             """Don't notify the Broker that this Service is disconnecting."""
             return
 
@@ -129,7 +129,7 @@ def test_service_disconnects_without_notifying(broker: Broker) -> None:
 
     assert link.signatures() == {"add": "(x: float, y: float) -> float"}
 
-    interrupter1 = foo._interrupter  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    interrupter1 = foo._interrupter  # pyrefly: ignore[protected-access]  # noqa: SLF001
     assert interrupter1 is not None
     interrupter1()
     foo_thread.join()

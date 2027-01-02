@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from concurrent.futures import Future  # noqa: TC003
-from typing import Any, Literal, Protocol, Union, overload  # pyright: ignore[reportDeprecated]
+from typing import Any, Literal, Protocol, Union, overload
 
 
 class FutureOrResult(Protocol):
@@ -32,5 +32,5 @@ class FutureOrResult(Protocol):
         """
 
 
-PathLike = Union[str, bytes, os.PathLike[str], os.PathLike[bytes]]  # pyright: ignore[reportDeprecated]
+PathLike = Union[str, bytes, os.PathLike[str], os.PathLike[bytes]]
 """A [path-like object][]."""

@@ -13,7 +13,7 @@ from .cli_argparse import add_argument_quiet, add_argument_verbose
 from .utils import MSL_NETWORK_HOME, get_logging_level, logger
 
 if TYPE_CHECKING:
-    from argparse import Namespace, _SubParsersAction  # pyright: ignore[reportPrivateUsage]
+    from argparse import Namespace, _SubParsersAction
 
     from .cli_argparse import ArgumentParser
 
@@ -56,7 +56,7 @@ def execute(ns: Namespace) -> None:
     name = socket.gethostname() if ns.name is None else ns.name
 
     try:
-        public_file, secret_file = certs.create_certificates(key_dir=key_dir, name=name)  # pyright: ignore[reportUnknownMemberType]
+        public_file, secret_file = certs.create_certificates(key_dir=key_dir, name=name)
     except OSError:
         logger.error("Cannot create certificates. Does the '%s' directory exist?", key_dir)
     else:

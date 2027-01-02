@@ -290,7 +290,7 @@ def test_namespace_to_run_kwargs_auth_curve_default(home_dir: Path) -> None:
 
     file = next(home_dir.glob("*.key_secret"))
 
-    public, secret = certs.load_certificate(file)  # pyright: ignore[reportUnknownMemberType]
+    public, secret = certs.load_certificate(file)
     assert secret is not None
 
     curve = kwargs["curve"]
@@ -316,7 +316,7 @@ def test_namespace_to_run_kwargs_auth_curve_and_keys(tmp_path: Path, allow_any: 
     kwargs = namespace_to_run_kwargs(ns)
 
     file = next(tmp_path.glob("*.key_secret"))
-    public, secret = certs.load_certificate(file)  # pyright: ignore[reportUnknownMemberType]
+    public, secret = certs.load_certificate(file)
 
     curve = kwargs["curve"]
     assert curve is not None

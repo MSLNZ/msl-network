@@ -180,11 +180,11 @@ def test_load_curve_default_path(home_dir: Path, caplog: pytest.LogCaptureFixtur
 
     assert curve is not None
 
-    public_key, secret_key = certs.load_certificate(secret_file)  # pyright: ignore[reportUnknownMemberType]
+    public_key, secret_key = certs.load_certificate(secret_file)
     assert curve.public_key == public_key
     assert curve.secret_key == secret_key
 
-    public_key, secret_key = certs.load_certificate(public_file)  # pyright: ignore[reportUnknownMemberType]
+    public_key, secret_key = certs.load_certificate(public_file)
     assert curve.public_key == public_key
     assert secret_key is None
 

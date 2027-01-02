@@ -35,7 +35,7 @@ def test_connect_interrupt_disconnect(caplog: pytest.LogCaptureFixture) -> None:
     thread.start()
 
     time.sleep(0.1)
-    interrupter = w._interrupter  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    interrupter = w._interrupter  # pyrefly: ignore[protected-access]  # noqa: SLF001
     assert interrupter is not None
     interrupter()
     time.sleep(0.1)
@@ -59,8 +59,8 @@ def test_flags_at() -> None:
     w = Service(flag=Flag.NONE, port=11008)
     assert w.flag == Flag.NONE
     with w.flag_at(Flag.JSON):
-        assert w.flag == Flag.JSON  # type: ignore[comparison-overlap]
-    assert w.flag == Flag.NONE  # type: ignore[unreachable]
+        assert w.flag == Flag.JSON
+    assert w.flag == Flag.NONE
 
 
 def test_session() -> None:  # noqa: PLR0915
@@ -130,16 +130,16 @@ def test_session() -> None:  # noqa: PLR0915
     assert reply.result.startswith("Traceback (most recent call last):\n")
     assert reply.result.endswith("ZeroDivisionError: division by zero\n")
 
-    assert sn._interrupter is not None  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
-    sn._interrupter()  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    assert sn._interrupter is not None  # pyrefly: ignore[protected-access]  # noqa: SLF001
+    sn._interrupter()  # pyrefly: ignore[protected-access]  # noqa: SLF001
     thread.join()
 
     broker.close(linger=0)
     context.destroy(linger=0)
 
     # Service._handle_disconnect() can be called multiple times
-    asyncio.run(sn._handle_disconnect())  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
-    asyncio.run(sn._handle_disconnect())  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    asyncio.run(sn._handle_disconnect())  # pyrefly: ignore[protected-access]  # noqa: SLF001
+    asyncio.run(sn._handle_disconnect())  # pyrefly: ignore[protected-access]  # noqa: SLF001
 
 
 def test_signatures() -> None:
@@ -240,7 +240,7 @@ def test_plain(caplog: pytest.LogCaptureFixture) -> None:
     thread.start()
 
     time.sleep(0.1)
-    interrupter = w._interrupter  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    interrupter = w._interrupter  # pyrefly: ignore[protected-access]  # noqa: SLF001
     assert interrupter is not None
 
     interrupter()
@@ -274,7 +274,7 @@ def test_curve(caplog: pytest.LogCaptureFixture) -> None:
     thread.start()
 
     time.sleep(0.1)
-    interrupter = w._interrupter  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    interrupter = w._interrupter  # pyrefly: ignore[protected-access]  # noqa: SLF001
     assert interrupter is not None
 
     interrupter()

@@ -9,7 +9,7 @@ from .cli_argparse import add_argument_quiet, add_argument_verbose
 from .utils import get_logging_level, load_devices, logger
 
 if TYPE_CHECKING:
-    from argparse import Namespace, _SubParsersAction  # pyright: ignore[reportPrivateUsage]
+    from argparse import Namespace, _SubParsersAction
 
     from .cli_argparse import ArgumentParser
 
@@ -47,7 +47,7 @@ def execute(ns: Namespace) -> None:
         return
 
     if ns.action == "reset":
-        names = ns.devices or ["localhost"]
+        names: list[str] = ns.devices or ["localhost"]  # ty: ignore[unsound-assignment]
         logger.info("Authorised devices:\n  %s", "\n  ".join(names))
         _ = path.write_text("\n".join(names))
         return
@@ -57,9 +57,10 @@ def execute(ns: Namespace) -> None:
         return
 
     if ns.action == "add":
-        devices.update(ns.devices)
+        names: list[str] = ns.devices  # ty: ignore[unsound-assignment]
+        devices.update(names)
         _ = path.write_text("\n".join(devices))
-        logger.info("Added: %s", ", ".join(ns.devices))
+        logger.info("Added: %s", ", ".join(names))
         return
 
     # must be "remove"

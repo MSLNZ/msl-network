@@ -12,7 +12,7 @@ from .cli_argparse import add_argument_quiet, add_argument_verbose
 from .utils import BROKER_PORT, get_logging_level, load_curves, load_devices, load_plain, logger, run_event_loop
 
 if TYPE_CHECKING:
-    from argparse import Namespace, _SubParsersAction  # pyright: ignore[reportPrivateUsage]
+    from argparse import Namespace, _SubParsersAction
 
     from .cli_argparse import ArgumentParser
     from .utils import Curve
@@ -157,7 +157,7 @@ def execute(ns: Namespace) -> None:
 
     broker = Broker()
     try:
-        run_event_loop(broker.run(**namespace_to_run_kwargs(ns, debug=level == logging.DEBUG)))
+        run_event_loop(broker.run(**namespace_to_run_kwargs(ns, debug=level == logging.DEBUG)))  # pyrefly: ignore[open-unpacking]
     except KeyboardInterrupt:
         pass
     finally:

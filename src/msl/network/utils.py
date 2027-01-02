@@ -86,14 +86,14 @@ def load_curves(home_dir: Path | None = None) -> Curve | None:  # noqa: C901
             logger.error("Cannot create broker certificates, the '%s' directory does not exist", root)
             return None
 
-        public_cert, secret_cert = certs.create_certificates(root, socket.gethostname())  # pyright: ignore[reportUnknownMemberType]
+        public_cert, secret_cert = certs.create_certificates(root, socket.gethostname())
         secret_file = Path(secret_cert)
         logger.info("IMPORTANT! Created new CURVE authentication certificates")
         logger.info("IMPORTANT! Copy '%s' to a device that connects as a client or service", public_cert)
 
     logger.debug("Loading CURVE authentication certificates from '%s'", secret_file)
     try:
-        public_key, secret_key = certs.load_certificate(secret_file)  # pyright: ignore[reportUnknownMemberType]
+        public_key, secret_key = certs.load_certificate(secret_file)
     except ValueError as e:  # public_key is None
         logger.error("%s", e)  # noqa: TRY400
         return None
@@ -113,7 +113,7 @@ def load_curves(home_dir: Path | None = None) -> Curve | None:  # noqa: C901
             continue
 
         try:
-            loaded = certs.load_certificates(directory)  # pyright: ignore[reportUnknownMemberType]
+            loaded = certs.load_certificates(directory)
         except (OSError, ValueError) as e:
             logger.error("Skipping all CURVE certificates in '%s' [%s]", directory, e)  # noqa: TRY400
         else:
@@ -170,7 +170,7 @@ def load_plain(path: str | Path | None = None) -> tuple[Path, dict[str, str] | N
         return path, None
 
     # make sure every value is a string, valid JSON forces each key to be a string
-    plain: dict[str, str] = {k: str(v) for k, v in data.items()}  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
+    plain: dict[str, str] = {k: str(v) for k, v in data.items()}  # pyrefly: ignore[unknown-argument-type, unknown-variable-type]
     return path, plain
 
 
@@ -180,7 +180,7 @@ def run_event_loop(coroutine: Coroutine[Any, Any, None]) -> None:
 
     if less_than_3_12 and sys.platform == "win32":
         # PyZMQ requires a SelectorEventLoop to have the `add_reader` method available
-        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())  # pyright: ignore[reportDeprecated]
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())  # pyrefly: ignore[deprecated]  # ty: ignore[deprecated]
 
     kwargs = {} if less_than_3_12 else {"loop_factory": asyncio.SelectorEventLoop}
     return asyncio.run(coroutine, debug=False, **kwargs)

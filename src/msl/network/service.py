@@ -303,7 +303,7 @@ class Service:
             return
 
         r = Request(id=0, attribute="SERVICE_UNAVAILABLE", args=[self._service_name], kwargs={})
-        _ = await self._dealer.send_multipart([b"Broker", r.to_bytes(self.flag)])  # pyright: ignore[reportUnknownMemberType]
+        _ = await self._dealer.send_multipart([b"Broker", r.to_bytes(self.flag)])
         logger.debug("%s unregistered", self._service_name)
 
     async def _handle_publishing(self) -> None:
@@ -333,7 +333,7 @@ class Service:
             if not data:
                 self._pub_queue.task_done()
                 break
-            _ = await pub_socket.send_multipart([name, data])  # pyright: ignore[reportUnknownMemberType]
+            _ = await pub_socket.send_multipart([name, data])
             self._pub_queue.task_done()
             logger.debug("%s published message", self._service_name)
 
@@ -376,33 +376,33 @@ class Service:
                     if request.attribute.startswith("_"):
                         result = "PermissionError: Cannot request a private attribute"
                         reply = Reply(id=request.id, ok=False, result=result)
-                        _ = await self._dealer.send_multipart([sender_id, reply.to_bytes(self.flag)])  # pyright: ignore[reportUnknownMemberType]
+                        _ = await self._dealer.send_multipart([sender_id, reply.to_bytes(self.flag)])
                         continue
 
                     try:
                         attribute = getattr(self, request.attribute)
                     except AttributeError as e:
                         reply = Reply(id=request.id, ok=False, result=str(e))
-                        _ = await self._dealer.send_multipart([sender_id, reply.to_bytes(self.flag)])  # pyright: ignore[reportUnknownMemberType]
+                        _ = await self._dealer.send_multipart([sender_id, reply.to_bytes(self.flag)])
                         continue
 
                     if callable(attribute):
                         try:
-                            result = attribute(*request.args, **request.kwargs)
+                            result = attribute(*request.args, **request.kwargs)  # pyrefly: ignore[unknown-variable-type]
                         except Exception:  # noqa: BLE001
                             reply = Reply(id=request.id, ok=False, result=traceback.format_exc())
                         else:
-                            reply = Reply(id=request.id, ok=True, result=result)
+                            reply = Reply(id=request.id, ok=True, result=result)  # pyrefly: ignore[unknown-argument-type]
                     else:
                         reply = Reply(id=request.id, ok=True, result=attribute)
 
-                    _ = await self._dealer.send_multipart([sender_id, reply.to_bytes(self.flag)])  # pyright: ignore[reportUnknownMemberType]
+                    _ = await self._dealer.send_multipart([sender_id, reply.to_bytes(self.flag)])
 
                 elif event.get(self._monitor):
                     m = await recv_monitor_message(self._monitor)
                     if m["event"] == zmq.EVENT_CONNECTED:
                         r = Request(id=0, attribute="SERVICE_AVAILABLE", args=[self._service_name], kwargs={})
-                        _ = await self._dealer.send_multipart([b"Broker", r.to_bytes(self.flag)])  # pyright: ignore[reportUnknownMemberType]
+                        _ = await self._dealer.send_multipart([b"Broker", r.to_bytes(self.flag)])
                         self.connected.set()
                         logger.debug("%s registered", self._service_name)
                     elif m["event"] == zmq.EVENT_DISCONNECTED:

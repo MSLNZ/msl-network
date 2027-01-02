@@ -7,7 +7,7 @@ import os
 from concurrent.futures import Future
 from contextlib import contextmanager
 from threading import Event, Thread
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import zmq
 from zmq.asyncio import Context, Poller, Socket
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     else:
         from typing import TypeVar
 
-        Self = TypeVar("Self", bound="Client")  # pyright: ignore[reportUnreachable]
+        Self = TypeVar("Self", bound="Client")
 
     from .auth import AuthCurve, AuthPlain
     from .typing import FutureOrResult
@@ -83,7 +83,7 @@ class Client:
         )
         self._thread.start()
 
-        while self._async_client is None:
+        while self._async_client is None:  # ty: ignore[redundant-condition-strict]
             continue
 
     def __del__(self) -> None:
@@ -98,13 +98,13 @@ class Client:
         """Exit the context manager."""
         self.disconnect()
 
-    def __repr__(self) -> str:  # pyright: ignore[reportImplicitOverride]
+    def __repr__(self) -> str:  # ty: ignore[missing-override-decorator]
         """Returns the string representation."""
         host, port = self._host_port
         flag = "|".join(f.name or "" for f in Flag if self.flag & f)
         return f"{self.__class__.__name__}(host={host!r}, port={port}, flag={flag!r}, id={self._id!r})"
 
-    def __str__(self) -> str:  # pyright: ignore[reportImplicitOverride]
+    def __str__(self) -> str:  # ty: ignore[missing-override-decorator]
         """Returns the string representation with only the ID."""
         return f"{self.__class__.__name__}[{self._id}]"
 
@@ -244,7 +244,7 @@ class Link:
         The value is initially `None` for new links, which means that there is no limit on the wait time.
         """
 
-        self._request: Callable[..., Future[Any]] = client._request  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+        self._request: Callable[..., Future[Any]] = client._request  # pyrefly: ignore[protected-access]  # noqa: SLF001
         self._link_subscriber: _LinkSubscriber = _LinkSubscriber(
             service_name=service_name,
             host=host,
@@ -262,7 +262,7 @@ class Link:
         while self._link_subscriber.sub_socket is None:
             continue
 
-    def __repr__(self) -> str:  # pyright: ignore[reportImplicitOverride]
+    def __repr__(self) -> str:  # ty: ignore[missing-override-decorator]
         """Returns a string representation of the Link."""
         return f"Link[{self.service_name}]"
 
@@ -319,8 +319,7 @@ class Link:
         """
         t = self.timeout if timeout is None else timeout
         future = self._request(self.service_name, "signatures")
-        signatures: dict[str, str] = future.result(t)
-        return signatures
+        return cast("dict[str, str]", future.result(t))
 
     def subscribe(self, callback: Callable[[Any], None]) -> None:
         """Subscribe to publications from the linked [Service][].
@@ -378,7 +377,7 @@ class Link:
         if self._link_subscriber.interrupter is not None:
             self.unsubscribe()
             self._link_subscriber.interrupter()
-            self._client._links.remove(self)  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+            self._client._links.remove(self)  # pyrefly: ignore[protected-access]  # noqa: SLF001
             self._thread.join()
             logger.debug("%s unlinked", self)
 
@@ -399,10 +398,10 @@ class _AsyncClient:
         plain: AuthPlain | None = None,
     ) -> None:
         """An asynchronous client."""
-        (host, port), _id = client._host_port, client._id  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+        (host, port), _id = client._host_port, client._id  # pyrefly: ignore[protected-access]  # noqa: SLF001
         self._str: str = str(client)
 
-        self.is_connected: Event = client._is_connected  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+        self.is_connected: Event = client._is_connected  # pyrefly: ignore[protected-access]  # noqa: SLF001
         self.endpoint: str = f"tcp://{host}:{port}"
 
         self.futures: dict[int, Future[Any]] = {}
@@ -443,7 +442,7 @@ class _AsyncClient:
 
         self.loop: asyncio.AbstractEventLoop = asyncio.get_running_loop()
 
-    def __str__(self) -> str:  # pyright: ignore[reportImplicitOverride]
+    def __str__(self) -> str:  # ty: ignore[missing-override-decorator]
         """Returns the string representation of the Client."""
         return self._str
 
@@ -470,7 +469,7 @@ class _AsyncClient:
             if event.get(self.wakeup_receiver):  # Send request
                 service_id, request = await self.wakeup_receiver.recv_multipart()
                 logger.debug("%s sent request to %r", self, service_id)
-                _ = await self.dealer.send_multipart((service_id, request))  # pyright: ignore[reportUnknownMemberType]
+                _ = await self.dealer.send_multipart((service_id, request))
             elif event.get(self.dealer):  # Handle reply
                 service_id, reply = await self.dealer.recv_multipart()
                 logger.debug("%s received reply from %r", self, service_id)
@@ -508,7 +507,7 @@ class _AsyncClient:
             if not request:
                 self.queue.task_done()
                 break
-            _ = await self.wakeup_sender.send_multipart((service_id, request))  # pyright: ignore[reportUnknownMemberType]
+            _ = await self.wakeup_sender.send_multipart((service_id, request))
             self.queue.task_done()
 
 
@@ -589,7 +588,7 @@ class _LinkSubscriber:
 async def _create_async_client(client: Client, curve: AuthCurve | None = None, plain: AuthPlain | None = None) -> None:
     """Create the async client and run it in an event loop."""
     async_client = _AsyncClient(client, curve, plain)
-    client._async_client = async_client  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    client._async_client = async_client  # noqa: SLF001
     _ = await asyncio.gather(async_client.handle_messages(), async_client.wakeup_event())
 
 

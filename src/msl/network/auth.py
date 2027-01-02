@@ -30,7 +30,7 @@ def load_certificate(path: PathLike) -> tuple[bytes, bytes | None]:
         msg = f"Cannot load certificate at {path}"  # prefer FileNotFoundError instead of pyzmq exception
         raise FileNotFoundError(msg)
 
-    return certs.load_certificate(path)  # pyright: ignore[reportUnknownMemberType]
+    return certs.load_certificate(path)
 
 
 class AuthPlain:
@@ -73,7 +73,7 @@ class AuthPlain:
 
         if file.suffix == ".json":
             _, auth = load_plain(file)
-            if not auth:
+            if (auth is None) or (len(auth) == 0):
                 msg = "No PLAIN credentials found"
                 if file == default:
                     msg += ", run `msl-network plain add` in a terminal"

@@ -167,7 +167,7 @@ class Broker:
             return
 
         if self.auth is not None:
-            self.poller.unregister(self.auth.zap_socket)  # pyright: ignore[reportUnknownMemberType]
+            self.poller.unregister(self.auth.zap_socket)
             self.auth.log.setLevel(logging.WARNING)
             self.auth.stop()
             self.auth = None
@@ -190,7 +190,7 @@ class Broker:
         attribute = request.attribute
         if attribute == "SERVICES":
             reply = Reply(id=request.id, ok=True, result=list(self.services)).to_bytes(Flag.JSON)
-            _ = await self.router.send_multipart((sender_id, b"Broker", reply))  # pyright: ignore[reportUnknownMemberType]
+            _ = await self.router.send_multipart((sender_id, b"Broker", reply))
         elif attribute == "SERVICE_AVAILABLE":
             service_name = request.args[0]
             logger.info("Registered %r with name %r", sender_id, service_name)
@@ -208,7 +208,7 @@ class Broker:
                 ok=False,
                 result=f"Unsupported broker request: {attribute!r}",
             ).to_bytes(Flag.JSON)
-            _ = await self.router.send_multipart((sender_id, b"Broker", reply))  # pyright: ignore[reportUnknownMemberType]
+            _ = await self.router.send_multipart((sender_id, b"Broker", reply))
         else:
             logger.error("Unsupported broker request %r from %r", attribute, sender_id)
 
@@ -227,7 +227,7 @@ class Broker:
 
         service_id = next(balancer)
         try:
-            _ = await self.router.send_multipart((service_id, sender_id, message))  # pyright: ignore[reportUnknownMemberType]
+            _ = await self.router.send_multipart((service_id, sender_id, message))
         except zmq.ZMQError as e:
             if e.errno == zmq.EHOSTUNREACH:
                 self.remove_service(service_id, service_name.decode(), balancer)
@@ -301,7 +301,7 @@ class Broker:
                 logger.info("Using NULL authentication")
 
             self.auth.start()
-            self.poller.register(self.auth.zap_socket, zmq.POLLIN)  # pyright: ignore[reportUnknownMemberType]
+            self.poller.register(self.auth.zap_socket, zmq.POLLIN)
             self.auth.log.setLevel(logging.DEBUG if zap_debug else logging.WARNING)
 
         # Check for Errno.EHOSTUNREACH when a message cannot be routed (must be set before `bind`)
@@ -354,7 +354,7 @@ class Broker:
                         # A reply from a Service to be sent to a Client
                         # Silently ignore all errors if the Client is no longer available
                         with suppress(zmq.ZMQError):
-                            _ = await self.router.send_multipart((destination_id, sender_id, message))  # pyright: ignore[reportUnknownMemberType]
+                            _ = await self.router.send_multipart((destination_id, sender_id, message))
                 elif event.get(proxy_capture):
                     # The multipart message length can be 1 or 2
                     # [b'\x00ServiceName'] when a subscriber disconnects or unsubscribes from a topic
@@ -367,9 +367,9 @@ class Broker:
                         logger.debug("%r has been subscribed to", service_name[1:])
                     else:
                         logger.debug("%r has been unsubscribed from", service_name[1:])
-                elif self.auth is not None and event.get(self.auth.zap_socket):  # pyright: ignore[reportUnknownMemberType]
+                elif self.auth is not None and event.get(self.auth.zap_socket):
                     self.auth.log.debug("ZAP request initiated...")
-                    await self.auth.handle_zap_message(self.auth.zap_socket.recv_multipart())  # pyright: ignore[reportUnknownMemberType]
+                    await self.auth.handle_zap_message(self.auth.zap_socket.recv_multipart())
                 elif monitor_socket is not None and event.get(monitor_socket):
                     m = await recv_monitor_message(monitor_socket)
                     logger.info("Monitor %r value=%d", m["event"], m["value"])
@@ -404,4 +404,4 @@ class Broker:
             ok=False,
             result=f"Service {service_name.decode()!r} is not available",
         ).to_bytes(Flag.JSON)
-        _ = await self.router.send_multipart([sender_id, service_name, reply])  # pyright: ignore[reportUnknownMemberType]
+        _ = await self.router.send_multipart([sender_id, service_name, reply])

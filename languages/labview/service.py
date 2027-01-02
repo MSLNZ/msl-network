@@ -5,7 +5,7 @@ from __future__ import annotations
 from contextlib import suppress
 from queue import Empty, Queue
 from threading import Thread
-from typing import Any
+from typing import Any, cast
 
 from msl.network import Service
 
@@ -24,22 +24,19 @@ class LabVIEW(Service):
         """Add two numbers."""
         put_task("add")
         put_arguments(x, y)
-        result: float = wait_for_result()
-        return result
+        return cast("float", wait_for_result())
 
     def reverse_string(self, s: str) -> str:
         """Reverse a string."""
         put_task("reverse_string")
         put_arguments(s)
-        result: str = wait_for_result()
-        return result
+        return cast("str", wait_for_result())
 
     def scale_array(self, f: float, array: list[float]) -> list[float]:
         """Scale an array."""
         put_task("scale_array")
         put_arguments(f, array)
-        result: list[float] = wait_for_result()
-        return result
+        return cast("list[float]", wait_for_result())
 
 
 # The following queues and functions are generic and may be used
