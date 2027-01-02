@@ -125,6 +125,7 @@ title = "MSL-Network coverage report"
 
 [tool.pyrefly]
 preset = "all"
+python-version = "3.11"
 search-path = ["."]
 
 [tool.pyrefly.errors]
@@ -135,7 +136,7 @@ missing-override-decorator = "ignore"  # ty catches these
 partially-unknown-type = "ignore"
 
 [tool.ty.environment]
-python-version = "3.10"
+python-version = "3.11"
 
 [tool.ty.rules]
 all = "error"

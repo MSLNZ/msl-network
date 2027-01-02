@@ -12,7 +12,7 @@ from struct import pack, unpack
 from typing import TYPE_CHECKING, NamedTuple
 
 try:
-    from compression import zstd  # ty: ignore[import-not-found]
+    from compression import zstd  # pyrefly: ignore[missing-import]  # ty: ignore[import-not-found]
 except ModuleNotFoundError:
     has_zstd = False
 else:
